@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">EF</div>
+            <div>
+                <strong>{{ app_name }}</strong>
+                <span>Learning Center Hub</span>
+            </div>
+        </div>
+        <nav>
+            <a class="{{ 'active' if active_page == 'dashboard' else '' }}" href="/dashboard">Dashboard</a>
+            <a class="{{ 'active' if active_page == 'students' else '' }}" href="/students">Students</a>
+            <a class="{{ 'active' if active_page == 'teacher' else '' }}" href="/teacher">Teacher desk</a>
+            <a class="{{ 'active' if active_page == 'debts' else '' }}" href="/debts">Tuition</a>
+        </nav>
+        <div class="sidebar-note">
+            FastAPI dashboard · SQLite demo data · aiogram bot
+        </div>
+    </aside>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

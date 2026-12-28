@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Something went wrong</p>
+        <h1>{{ status_code }}</h1>
+        <p class="muted">{{ detail }}</p>
+    </div>
+    <a class="button" href="/dashboard">Back to dashboard</a>
+</header>
+{% endblock %}

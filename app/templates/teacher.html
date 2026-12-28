@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Teacher desk · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Classroom input</p>
+        <h1>Teacher desk</h1>
+        <p class="muted">Record a test, attendance mark, or homework result. Ratings recalculate immediately.</p>
+    </div>
+</header>
+
+<section class="grid three">
+    <div class="card">
+        <div class="section-title"><h2>Test result</h2></div>
+        <form method="post" action="/teacher/test" class="form">
+            <label>Student</label>
+            <select name="student_id" class="student-select" required>
+                {% for student in students %}
+                    <option value="{{ student.id }}" data-course="{{ student.group.course_name }}">{{ student.full_name }} — {{ student.group.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Subject</label>
+            <select name="subject_id" class="subject-select" required>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}" data-subject="{{ subject.name }}">{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Percent</label>
+            <input type="number" name="percentage" min="0" max="100" value="88" required>
+
+            <label>Note</label>
+            <input type="text" name="comment" placeholder="Optional comment">
+
+            <button type="submit">Save and update rating</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="section-title"><h2>Attendance</h2></div>
+        <form method="post" action="/teacher/attendance" class="form">
+            <label>Student</label>
+            <select name="student_id" required>
+                {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.full_name }} — {{ student.group.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Status</label>
+            <select name="status" required>
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="late">Late</option>
+                <option value="excused">Excused</option>
+            </select>
+
+            <label>Note</label>
+            <input type="text" name="comment" placeholder="Optional comment">
+
+            <button type="submit">Save attendance</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="section-title"><h2>Homework</h2></div>
+        <form method="post" action="/teacher/homework" class="form">
+            <label>Student</label>
+            <select name="student_id" class="student-select" required>
+                {% for student in students %}
+                    <option value="{{ student.id }}" data-course="{{ student.group.course_name }}">{{ student.full_name }} — {{ student.group.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Subject</label>
+            <select name="subject_id" class="subject-select" required>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}" data-subject="{{ subject.name }}">{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Status</label>
+            <select name="status" required>
+                <option value="done">Completed</option>
+                <option value="partial">Partial</option>
+                <option value="not_done">Missing</option>
+            </select>
+
+            <label>Note</label>
+            <input type="text" name="comment" placeholder="Optional comment">
+
+            <button type="submit">Save homework</button>
+        </form>
+    </div>
+</section>
+
+<div class="card">
+    <div class="section-title"><h2>Groups</h2></div>
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>Group</th><th>Course</th><th>Campus</th><th></th></tr></thead>
+        <tbody>
+        {% for group in groups %}
+            <tr>
+                <td>{{ group.name }}</td>
+                <td>{{ group.course_name }}</td>
+                <td>{{ group.branch_name }}</td>
+                <td>
+                    <form method="post" action="/groups/{{ group.id }}/recalculate">
+                        <button class="small" type="submit">Recalculate ratings</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">No groups yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+<script>
+    function syncSubject(form) {
+        const studentSelect = form.querySelector(".student-select");
+        const subjectSelect = form.querySelector(".subject-select");
+        if (!studentSelect || !subjectSelect) return;
+        const course = studentSelect.selectedOptions[0]?.dataset.course;
+        const match = [...subjectSelect.options].find((option) => option.dataset.subject === course);
+        if (match) subjectSelect.value = match.value;
+    }
+
+    document.querySelectorAll("form.form").forEach((form) => {
+        const studentSelect = form.querySelector(".student-select");
+        if (!studentSelect) return;
+        studentSelect.addEventListener("change", () => syncSubject(form));
+        syncSubject(form);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Students · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Directory</p>
+        <h1>Students</h1>
+        <p class="muted">Fictional demo records for exploring profiles, ratings, and parent contacts.</p>
+    </div>
+</header>
+
+<div class="card">
+    <form method="get" action="/students" class="search-bar">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search by name or student code">
+        <button type="submit">Search</button>
+    </form>
+    {% if students %}
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Group</th>
+                <th>Parent phone</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for student in students %}
+            <tr>
+                <td>{{ student.student_code }}</td>
+                <td>{{ student.full_name }}</td>
+                <td>{{ student.group.name }}</td>
+                <td>{{ student.parent_phone }}</td>
+                <td><span class="badge {{ student.status|status_tone }}">{{ student.status }}</span></td>
+                <td><a class="button small" href="/students/{{ student.id }}">View</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">No students match this search.</p>
+    {% endif %}
+</div>
+{% endblock %}

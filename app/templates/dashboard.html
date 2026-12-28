@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Overview</p>
+        <h1>{{ app_name }}</h1>
+        <p class="muted">Track attendance, assessments, homework, conduct, and tuition for every group.</p>
+    </div>
+    <a class="button" href="/teacher">Open teacher desk</a>
+</header>
+
+<section class="cards">
+    <div class="card stat">
+        <span class="stat-icon">ST</span>
+        <div>
+            <p>Students</p>
+            <strong>{{ stats.students_count }}</strong>
+        </div>
+    </div>
+    <div class="card stat">
+        <span class="stat-icon">GR</span>
+        <div>
+            <p>Groups</p>
+            <strong>{{ stats.groups_count }}</strong>
+        </div>
+    </div>
+    <div class="card stat">
+        <span class="stat-icon">RT</span>
+        <div>
+            <p>Average rating</p>
+            <strong>{{ stats.avg_rating }}</strong>
+        </div>
+    </div>
+    <div class="card stat">
+        <span class="stat-icon">$$</span>
+        <div>
+            <p>Open tuition</p>
+            <strong>{{ stats.unpaid_debt|money }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="grid two">
+    <div class="card">
+        <div class="section-title">
+            <h2>Top ratings</h2>
+            <span>Current term</span>
+        </div>
+        {% if top %}
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Student</th>
+                    <th>Group</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in top %}
+                <tr>
+                    <td><span class="rank">#{{ loop.index }}</span></td>
+                    <td><a href="/students/{{ row.student.id }}">{{ row.student.full_name }}</a></td>
+                    <td>{{ row.group.name }}</td>
+                    <td><strong>{{ row.total_score }}</strong></td>
+                    <td><span class="badge {{ row.status_label|status_tone }}">{{ row.status_label }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}
+        <p class="empty">No ratings yet. Seed demo data or record a first assessment.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="section-title">
+            <h2>How the demo works</h2>
+        </div>
+        <ol class="steps">
+            <li>Review center-wide ratings and open tuition on this dashboard.</li>
+            <li>Open a student profile to see the parent-facing progress summary.</li>
+            <li>Record a test, attendance mark, or homework result from the teacher desk.</li>
+            <li>Confirm that the rating and group rank update immediately.</li>
+            <li>Use the Telegram bot to show the same student summary to a parent.</li>
+        </ol>
+        <div class="group-list">
+            {% for group in groups %}
+            <form method="post" action="/groups/{{ group.id }}/recalculate" class="group-chip">
+                <div>
+                    <strong>{{ group.name }}</strong>
+                    <span>{{ group.course_name }} · {{ group.branch_name }}</span>
+                </div>
+                <button class="small" type="submit">Recalculate</button>
+            </form>
+            {% else %}
+            <p class="empty">No groups yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
